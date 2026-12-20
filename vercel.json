@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm ci && npm run build && go build -o $VERCEL_OUTPUT_FILE . && if [ \"$VERCEL_ENV\" = production ]; then DATABASE_URL=\"$DATABASE_URL_UNPOOLED\" $VERCEL_OUTPUT_FILE migrate --force; fi"
+}
