@@ -1,9 +1,9 @@
 import { Form, Head, Link } from '@inertiajs/react';
 
 import AppLayout from '../../layouts/AppLayout';
-import type { Category, Item, ListType } from '../../types';
+import { categoryLabels, type Category, type Item, type ListType } from '../../types';
 
-const categories: Category[] = ['produce', 'dairy', 'meat', 'bakery', 'frozen', 'pantry', 'household'];
+const categories = Object.keys(categoryLabels) as Category[];
 
 const lists: { type: ListType; title: string }[] = [
     { type: 'tobuy', title: 'Groceries' },
@@ -31,7 +31,7 @@ export default function Index({ items }: { items: Item[] }) {
                             <select name="category" aria-label="Category" className={field}>
                                 {categories.map((category) => (
                                     <option key={category} value={category}>
-                                        {category}
+                                        {categoryLabels[category]}
                                     </option>
                                 ))}
                             </select>
@@ -77,7 +77,7 @@ function ItemList({ title, items }: { title: string; items: Item[] }) {
                     {items.map((item) => (
                         <li key={item.id} className="flex items-center justify-between px-4 py-3 text-sm">
                             <span>
-                                {item.name} <span className="text-gray-400">· {item.category}</span>
+                                {item.name} <span className="text-gray-400">· {categoryLabels[item.category]}</span>
                                 {item.note && <span className="block text-gray-500">{item.note}</span>}
                             </span>
                             <Link

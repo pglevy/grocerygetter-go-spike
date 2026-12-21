@@ -4,7 +4,17 @@ export interface User {
     email: string;
 }
 
-export type Category = 'produce' | 'dairy' | 'meat' | 'bakery' | 'frozen' | 'pantry' | 'household';
+export const categoryLabels = {
+    produce: 'Produce',
+    dairy: 'Dairy',
+    meat: 'Meat',
+    bakery: 'Bakery',
+    frozen: 'Frozen',
+    pantry: 'Pantry',
+    household: 'Household',
+} as const;
+
+export type Category = keyof typeof categoryLabels;
 
 export type ListType = 'tobuy' | 'favorites';
 
