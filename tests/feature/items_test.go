@@ -6,7 +6,9 @@ import (
 	"strings"
 	"testing"
 
+	"go.laravel.com/db"
 	"go.laravel.com/laraveltest"
+	"go.laravel.com/model"
 
 	"app/database/factories"
 	"app/models"
@@ -46,6 +48,26 @@ func TestUsersSeeOnlyTheirOwnItems(t *testing.T) {
 		AssertPropCount("items", 2).
 		AssertDontSee("secret snacks")
 	client.ActingAs(&alex).Get("/").AssertPropCount("items", 1)
+}
+
+func TestCategoriesAreListedInTheirStoredOrder(t *testing.T) {
+	client := tests.New(t)
+	sam := client.Create(factories.User)
+	client = client.ActingAs(&sam)
+
+	client.Get("/").
+		AssertPropCount("categoryOrder", 7).
+		AssertProp("categoryOrder.0", "bakery").
+		AssertProp("categoryOrder.6", "dairy")
+
+	_, err := model.Query[models.CategoryPosition]().
+		WhereEq("category", models.Household).
+		Update(client.Context(), db.Values{"position": 0})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	client.Get("/").AssertProp("categoryOrder.0", "household")
 }
 
 func TestGuestsCannotRemoveItems(t *testing.T) {

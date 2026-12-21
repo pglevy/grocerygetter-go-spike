@@ -1,18 +1,21 @@
+import { usePage } from '@inertiajs/react';
 import { CaretDownIcon, CaretUpIcon } from '@phosphor-icons/react';
 import { Fragment, useState, type ReactNode } from 'react';
 
 import { categories } from '../lib/categories';
 import type { Category, Item } from '../types';
 
-/** Items under collapsible category headings, in the order each category first appears. */
+/** Items under collapsible category headings: categories in store order, items alphabetically. */
 export function CategoryGroups({ items, renderItem }: { items: Item[]; renderItem: (item: Item) => ReactNode }) {
     const [collapsed, setCollapsed] = useState<Category[]>([]);
-    const groups = new Map<Category, Item[]>();
-    for (const item of items) {
-        groups.set(item.category, [...(groups.get(item.category) ?? []), item]);
-    }
+    const { categoryOrder } = usePage<{ categoryOrder: Category[] }>().props;
 
-    return [...groups].map(([category, categoryItems]) => {
+    const byName = items.toSorted((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+    const groups = categoryOrder
+        .map((category) => ({ category, categoryItems: byName.filter((item) => item.category === category) }))
+        .filter((group) => group.categoryItems.length > 0);
+
+    return groups.map(({ category, categoryItems }) => {
         const { label, Icon, badge } = categories[category];
         const isCollapsed = collapsed.includes(category);
 

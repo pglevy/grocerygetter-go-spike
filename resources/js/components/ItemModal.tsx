@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import { TrashIcon } from '@phosphor-icons/react';
 import type { FormEvent } from 'react';
 
@@ -9,11 +9,6 @@ import { Button } from './ui/button';
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
 import { Input } from './ui/input';
 import { Select } from './ui/select';
-
-const categoryOptions = (Object.keys(categories) as Category[]).map((value) => ({
-    value,
-    label: categories[value].label,
-}));
 
 const listOptions: { value: ListType; label: string }[] = [
     { value: 'tobuy', label: 'To Buy' },
@@ -49,6 +44,9 @@ function ItemForm({ item, defaultList, onDone }: { item: Item | null; defaultLis
         note: item?.note ?? '',
         list_type: item?.list_type ?? defaultList,
     });
+
+    const { categoryOrder } = usePage<{ categoryOrder: Category[] }>().props;
+    const categoryOptions = categoryOrder.map((value) => ({ value, label: categories[value].label }));
 
     function submit(event: FormEvent) {
         event.preventDefault();

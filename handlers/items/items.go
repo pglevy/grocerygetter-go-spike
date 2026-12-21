@@ -58,7 +58,12 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Items/Index", inertia.Props{"items": items})
+	categoryOrder, err := models.CategoryOrder(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Items/Index", inertia.Props{"items": items, "categoryOrder": categoryOrder})
 }
 
 func Store(r *web.Request) *web.Response {
