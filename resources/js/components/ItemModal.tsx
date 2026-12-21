@@ -8,6 +8,7 @@ import type { Category, Item, ListType } from '../types';
 import { Button } from './ui/button';
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
 import { Input } from './ui/input';
+import { RadioGroup } from './ui/radio-group';
 import { Select } from './ui/select';
 
 const listOptions: { value: ListType; label: string }[] = [
@@ -113,11 +114,12 @@ function ItemForm({ item, defaultList, onDone }: { item: Item | null; defaultLis
 
             {!item && (
                 <div className="grid gap-2">
-                    <label htmlFor="item-list" className="text-sm font-medium">
+                    <span id="item-list-label" className="text-sm font-medium">
                         Add to List
-                    </label>
-                    <Select
-                        id="item-list"
+                    </span>
+                    <RadioGroup
+                        name="item-list"
+                        labelledBy="item-list-label"
                         value={form.data.list_type}
                         onValueChange={(list) => form.setData('list_type', list)}
                         options={listOptions}
