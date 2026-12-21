@@ -12,7 +12,6 @@ import (
 type Login struct {
 	Email    string `json:"email" transform:"lowercase"`
 	Password string `json:"password"`
-	Remember bool   `json:"remember"`
 }
 
 func (f *Login) Rules() validation.Rules {
@@ -32,7 +31,8 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	err = auth.AttemptThrottled(r, form.Email, form.Password, form.Remember, rate.PerMinute(5))
+	// Always remember: people stay signed in without being asked.
+	err = auth.AttemptThrottled(r, form.Email, form.Password, true, rate.PerMinute(5))
 	if err != nil {
 		return web.Fail(err)
 	}

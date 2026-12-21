@@ -3,6 +3,7 @@ package feature_test
 import (
 	"net/url"
 	"testing"
+	"time"
 
 	"go.laravel.com/laraveltest"
 
@@ -86,6 +87,31 @@ func TestUsersCanLogInAndOut(t *testing.T) {
 
 	client.Post("/logout", url.Values{}).AssertRedirectToRoute("login").AssertGuest()
 	client.Get("/").AssertRedirectToRoute("login")
+}
+
+// Sessions lapse after two idle hours, so staying signed in relies on the remember cookie.
+func TestPeopleStayLoggedInAfterTheirSessionExpires(t *testing.T) {
+	ways := map[string]func(*laraveltest.Client){
+		"after registering": func(client *laraveltest.Client) {
+			client.Post("/register", signUp("sam@example.com")).AssertRedirectToRoute("home")
+		},
+		"after logging in": func(client *laraveltest.Client) {
+			user := client.Create(factories.User)
+			client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}}).
+				AssertRedirectToRoute("home")
+		},
+	}
+
+	for name, signIn := range ways {
+		t.Run(name, func(t *testing.T) {
+			client := tests.New(t)
+			signIn(client)
+
+			client.Travel(3 * time.Hour)
+
+			client.Get("/").AssertOK().AssertInertia("Items/Index")
+		})
+	}
 }
 
 func TestAWrongPasswordDoesNotLogTheUserIn(t *testing.T) {

@@ -1,6 +1,8 @@
 package models
 
 import (
+	"context"
+	"strings"
 	"time"
 
 	"go.laravel.com/model"
@@ -45,4 +47,33 @@ func OwnedBy(user *User) func(*model.Builder[Item]) *model.Builder[Item] {
 	return func(q *model.Builder[Item]) *model.Builder[Item] {
 		return q.WhereEq("user_id", user.ID)
 	}
+}
+
+func OnList(list ListType) func(*model.Builder[Item]) *model.Builder[Item] {
+	return func(q *model.Builder[Item]) *model.Builder[Item] {
+		return q.WhereEq("list_type", list)
+	}
+}
+
+// InCart returns the user's to-buy items with this name, ignoring case, that
+// haven't been purchased yet.
+func InCart(ctx context.Context, user *User, name string) ([]Item, error) {
+	unpurchased, err := model.Query[Item]().
+		Scope(OwnedBy(user)).
+		Scope(OnList(ToBuy)).
+		WhereEq("purchased", false).
+		OrderBy("id").
+		Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	var matches []Item
+	for _, item := range unpurchased {
+		if strings.EqualFold(item.Name, name) {
+			matches = append(matches, item)
+		}
+	}
+
+	return matches, nil
 }

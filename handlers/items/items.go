@@ -1,6 +1,7 @@
 package items
 
 import (
+	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -19,15 +20,34 @@ type NewItem struct {
 
 func (f *NewItem) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Name, rule.Required, rule.Max(255)),
-		rule.Field(&f.Category, rule.Required, rule.In(
-			models.Produce, models.Dairy, models.Meat, models.Bakery,
-			models.Frozen, models.Pantry, models.Household,
-		)),
+		rule.Field(&f.Name, nameRules...),
+		rule.Field(&f.Category, categoryRules...),
 		rule.Field(&f.ListType, rule.Required, rule.In(models.ToBuy, models.Favorites)),
 		rule.Field(&f.Note, rule.Max(1000)),
 	)
 }
+
+// EditedItem has no list_type: an item stays on the list it was added to.
+type EditedItem struct {
+	Name     string          `json:"name"`
+	Category models.Category `json:"category"`
+	Note     *string         `json:"note"`
+}
+
+func (f *EditedItem) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Name, nameRules...),
+		rule.Field(&f.Category, categoryRules...),
+		rule.Field(&f.Note, rule.Max(1000)),
+	)
+}
+
+var nameRules = []validation.Rule{rule.Required, rule.Max(255)}
+
+var categoryRules = []validation.Rule{rule.Required, rule.In(
+	models.Produce, models.Dairy, models.Meat, models.Bakery,
+	models.Frozen, models.Pantry, models.Household,
+)}
 
 func Index(r *web.Request) *web.Response {
 	items, err := model.Query[models.Item]().
@@ -55,6 +75,27 @@ func Store(r *web.Request) *web.Response {
 		Note:     form.Note,
 	}
 	if err := model.Create(r, &item); err != nil {
+		return web.Fail(err)
+	}
+
+	return web.RedirectRoute("home")
+}
+
+func Update(r *web.Request) *web.Response {
+	item, err := model.Query[models.Item]().
+		Scope(models.OwnedBy(models.CurrentUser(r))).
+		FromRoute(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	form, err := r.Validate[EditedItem]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	err = model.Update(r, &item, db.Values{"name": form.Name, "category": form.Category, "note": form.Note})
+	if err != nil {
 		return web.Fail(err)
 	}
 

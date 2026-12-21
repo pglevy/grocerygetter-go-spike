@@ -1,20 +1,12 @@
+import type { categories } from '../lib/categories';
+
 export interface User {
     id: number;
     name: string;
     email: string;
 }
 
-export const categoryLabels = {
-    produce: 'Produce',
-    dairy: 'Dairy',
-    meat: 'Meat',
-    bakery: 'Bakery',
-    frozen: 'Frozen',
-    pantry: 'Pantry',
-    household: 'Household',
-} as const;
-
-export type Category = keyof typeof categoryLabels;
+export type Category = keyof typeof categories;
 
 export type ListType = 'tobuy' | 'favorites';
 

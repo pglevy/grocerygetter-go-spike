@@ -1,0 +1,148 @@
+import { useForm } from '@inertiajs/react';
+import { TrashIcon } from '@phosphor-icons/react';
+import type { FormEvent } from 'react';
+
+import { removeItem } from '../hooks/useItemActions';
+import { categories } from '../lib/categories';
+import type { Category, Item, ListType } from '../types';
+import { Button } from './ui/button';
+import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
+import { Input } from './ui/input';
+import { Select } from './ui/select';
+
+const categoryOptions = (Object.keys(categories) as Category[]).map((value) => ({
+    value,
+    label: categories[value].label,
+}));
+
+const listOptions: { value: ListType; label: string }[] = [
+    { value: 'tobuy', label: 'To Buy' },
+    { value: 'favorites', label: 'Favorites' },
+];
+
+/** `editing` is the item being edited, 'new' for a new one, or null when closed. */
+export function ItemModal({
+    editing,
+    defaultList,
+    onClose,
+}: {
+    editing: Item | 'new' | null;
+    defaultList: ListType;
+    onClose: () => void;
+}) {
+    return (
+        <Dialog open={editing !== null} onOpenChange={(open) => !open && onClose()}>
+            <DialogContent>
+                <DialogTitle className="mb-6">{editing === 'new' ? 'Add New Item' : 'Edit Item'}</DialogTitle>
+                {editing !== null && (
+                    <ItemForm item={editing === 'new' ? null : editing} defaultList={defaultList} onDone={onClose} />
+                )}
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+function ItemForm({ item, defaultList, onDone }: { item: Item | null; defaultList: ListType; onDone: () => void }) {
+    const form = useForm<{ name: string; category: Category; note: string; list_type: ListType }>({
+        name: item?.name ?? '',
+        category: item?.category ?? 'produce',
+        note: item?.note ?? '',
+        list_type: item?.list_type ?? defaultList,
+    });
+
+    function submit(event: FormEvent) {
+        event.preventDefault();
+        const options = { preserveScroll: true, onSuccess: onDone };
+
+        if (item) {
+            form.patch(`/items/${item.id}`, options);
+        } else {
+            form.post('/items', options);
+        }
+    }
+
+    function destroy() {
+        if (item && window.confirm('Are you sure you want to delete this item?')) {
+            removeItem(item);
+            onDone();
+        }
+    }
+
+    return (
+        <form onSubmit={submit} className="grid w-full gap-4">
+            <div className="grid gap-2">
+                <label htmlFor="item-name" className="text-sm font-medium">
+                    Item Name
+                </label>
+                <Input
+                    id="item-name"
+                    placeholder="Enter item name"
+                    autoComplete="off"
+                    value={form.data.name}
+                    onChange={(e) => form.setData('name', e.target.value)}
+                    required
+                    autoFocus
+                />
+                {form.errors.name && <p className="text-sm text-destructive">{form.errors.name}</p>}
+            </div>
+
+            <div className="grid gap-2">
+                <label htmlFor="item-category" className="text-sm font-medium">
+                    Category
+                </label>
+                <Select
+                    id="item-category"
+                    value={form.data.category}
+                    onValueChange={(category) => form.setData('category', category)}
+                    options={categoryOptions}
+                />
+                {form.errors.category && <p className="text-sm text-destructive">{form.errors.category}</p>}
+            </div>
+
+            <div className="grid gap-2">
+                <label htmlFor="item-note" className="text-sm font-medium">
+                    Note (Optional)
+                </label>
+                <Input
+                    id="item-note"
+                    placeholder="Add details like quantity, brand, etc."
+                    autoComplete="off"
+                    value={form.data.note}
+                    onChange={(e) => form.setData('note', e.target.value)}
+                />
+                {form.errors.note && <p className="text-sm text-destructive">{form.errors.note}</p>}
+            </div>
+
+            {!item && (
+                <div className="grid gap-2">
+                    <label htmlFor="item-list" className="text-sm font-medium">
+                        Add to List
+                    </label>
+                    <Select
+                        id="item-list"
+                        value={form.data.list_type}
+                        onValueChange={(list) => form.setData('list_type', list)}
+                        options={listOptions}
+                    />
+                </div>
+            )}
+
+            <div className="flex flex-col gap-3 pt-2 sm:flex-row-reverse sm:justify-between">
+                <div className="flex gap-2">
+                    <Button variant="outline" onClick={onDone} className="flex-1 sm:flex-none">
+                        Cancel
+                    </Button>
+                    <Button type="submit" disabled={form.processing} className="flex-1 sm:flex-none">
+                        {item ? 'Update Item' : 'Add Item'}
+                    </Button>
+                </div>
+                {item && (
+                    <Button variant="outline" onClick={destroy} className="text-destructive hover:text-destructive">
+                        <TrashIcon />
+                        Delete
+                    </Button>
+                )}
+            </div>
+        </form>
+    );
+}

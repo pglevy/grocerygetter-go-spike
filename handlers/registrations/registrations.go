@@ -64,7 +64,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if err := auth.Login(r, &user, false); err != nil {
+	if err := auth.Login(r, &user, true); err != nil {
 		return web.Fail(err)
 	}
 

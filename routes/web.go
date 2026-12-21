@@ -8,7 +8,10 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/cartitems"
 	"app/handlers/items"
+	"app/handlers/purchaseditems"
+	"app/handlers/purchases"
 	"app/handlers/registrations"
 	"app/handlers/sessions"
 )
@@ -24,7 +27,13 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Get("/", items.Index).Name("home")
 		route.Post("/items", items.Store)
+		route.Patch("/items/{item}", items.Update)
 		route.Delete("/items/{item}", items.Destroy)
+		route.Post("/items/{item}/purchase", purchases.Store)
+		route.Delete("/items/{item}/purchase", purchases.Destroy)
+		route.Delete("/purchased-items", purchaseditems.Destroy)
+		route.Post("/items/{item}/cart", cartitems.Store)
+		route.Delete("/items/{item}/cart", cartitems.Destroy)
 		route.Post("/logout", sessions.Destroy)
 	})
 

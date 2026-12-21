@@ -23,9 +23,9 @@ export default function Register() {
                     </>
                 )}
             </Form>
-            <p className="mt-4 text-sm text-gray-600">
+            <p className="mt-4 text-sm text-muted-foreground">
                 Already have an account?{' '}
-                <Link href="/login" className="text-gray-900 underline">
+                <Link href="/login" className="text-foreground underline">
                     Log in
                 </Link>
             </p>

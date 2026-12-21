@@ -1,98 +1,68 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
+import { HeartIcon, ShoppingCartIcon } from '@phosphor-icons/react';
+import * as Tabs from '@radix-ui/react-tabs';
+import { useState } from 'react';
 
-import AppLayout from '../../layouts/AppLayout';
-import { categoryLabels, type Category, type Item, type ListType } from '../../types';
+import { AppHeader } from '../../components/AppHeader';
+import { FavoritesList } from '../../components/FavoritesList';
+import { ItemModal } from '../../components/ItemModal';
+import { SaveFailedNotice } from '../../components/SaveFailedNotice';
+import { ToBuyList } from '../../components/ToBuyList';
+import type { Item, ListType } from '../../types';
 
-const categories = Object.keys(categoryLabels) as Category[];
-
-const lists: { type: ListType; title: string }[] = [
-    { type: 'tobuy', title: 'Groceries' },
-    { type: 'favorites', title: 'Favorites' },
-];
-
-const field = 'rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-gray-900';
+const tabs = [
+    { value: 'tobuy', label: 'Groceries', Icon: ShoppingCartIcon },
+    { value: 'favorites', label: 'Favorites', Icon: HeartIcon },
+] as const;
 
 export default function Index({ items }: { items: Item[] }) {
+    const [tab, setTab] = useState<ListType>('tobuy');
+    const [search, setSearch] = useState('');
+    const [editing, setEditing] = useState<Item | 'new' | null>(null);
+
+    const matching = items.filter((item) => item.name.toLowerCase().includes(search.toLowerCase()));
+    const toBuy = items.filter((item) => item.list_type === 'tobuy');
+
     return (
-        <AppLayout>
-            <Head title="My lists" />
+        <Tabs.Root value={tab} onValueChange={(value) => setTab(value === 'favorites' ? 'favorites' : 'tobuy')}>
+            <Head title="Grocery Getter" />
+            <AppHeader search={search} onSearch={setSearch} onAdd={() => setEditing('new')} />
 
-            <Form action="/items" method="post" resetOnSuccess={['name']} className="mb-8">
-                {({ errors, processing }) => (
-                    <>
-                        <div className="flex flex-wrap gap-2">
-                            <input
-                                name="name"
-                                placeholder="Add an item"
-                                aria-label="Item name"
-                                autoComplete="off"
-                                className={`${field} w-full`}
-                            />
-                            <select name="category" aria-label="Category" className={field}>
-                                {categories.map((category) => (
-                                    <option key={category} value={category}>
-                                        {categoryLabels[category]}
-                                    </option>
-                                ))}
-                            </select>
-                            <select name="list_type" aria-label="List" className={field}>
-                                {lists.map((list) => (
-                                    <option key={list.type} value={list.type}>
-                                        {list.title}
-                                    </option>
-                                ))}
-                            </select>
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="ml-auto rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50"
-                            >
-                                Add
-                            </button>
-                        </div>
-                        {Object.values(errors).map((error) => (
-                            <p key={error} className="mt-1 text-sm text-red-600">
-                                {error}
-                            </p>
-                        ))}
-                    </>
-                )}
-            </Form>
+            <main className="mx-auto max-w-2xl px-4 pb-24 pt-[140px]">
+                <Tabs.Content value="tobuy">
+                    <ToBuyList
+                        items={matching.filter((item) => item.list_type === 'tobuy')}
+                        searching={search !== ''}
+                        onEdit={setEditing}
+                    />
+                </Tabs.Content>
+                <Tabs.Content value="favorites">
+                    <FavoritesList
+                        items={matching.filter((item) => item.list_type === 'favorites')}
+                        toBuy={toBuy}
+                        searching={search !== ''}
+                        onEdit={setEditing}
+                    />
+                </Tabs.Content>
+            </main>
 
-            {lists.map((list) => (
-                <ItemList key={list.type} title={list.title} items={items.filter((i) => i.list_type === list.type)} />
-            ))}
-        </AppLayout>
-    );
-}
-
-function ItemList({ title, items }: { title: string; items: Item[] }) {
-    return (
-        <section className="mb-8">
-            <h2 className="mb-3 font-serif text-2xl">{title}</h2>
-            {items.length === 0 ? (
-                <p className="text-sm text-gray-500">Nothing here yet.</p>
-            ) : (
-                <ul className="divide-y divide-gray-200 rounded-md border border-gray-200 bg-white">
-                    {items.map((item) => (
-                        <li key={item.id} className="flex items-center justify-between px-4 py-3 text-sm">
-                            <span>
-                                {item.name} <span className="text-gray-400">· {categoryLabels[item.category]}</span>
-                                {item.note && <span className="block text-gray-500">{item.note}</span>}
-                            </span>
-                            <Link
-                                href={`/items/${item.id}`}
-                                method="delete"
-                                as="button"
-                                preserveScroll
-                                className="text-gray-400 hover:text-red-600"
-                            >
-                                Remove
-                            </Link>
-                        </li>
+            <div className="fixed bottom-0 left-0 right-0 z-40 border-t bg-background">
+                <Tabs.List className="mx-auto grid h-16 w-full max-w-2xl grid-cols-2">
+                    {tabs.map(({ value, label, Icon }) => (
+                        <Tabs.Trigger
+                            key={value}
+                            value={value}
+                            className="flex h-full flex-col items-center justify-center gap-1 border-t-4 border-transparent text-sm font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:border-accent data-[state=active]:text-accent-foreground"
+                        >
+                            <Icon size={20} />
+                            <span className="text-xs">{label}</span>
+                        </Tabs.Trigger>
                     ))}
-                </ul>
-            )}
-        </section>
+                </Tabs.List>
+            </div>
+
+            <ItemModal editing={editing} defaultList={tab} onClose={() => setEditing(null)} />
+            <SaveFailedNotice />
+        </Tabs.Root>
     );
 }
