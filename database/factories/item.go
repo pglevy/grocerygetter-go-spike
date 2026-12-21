@@ -8,6 +8,8 @@ import (
 
 var Item = factory.New(func(fake *factory.Faker) models.Item {
 	return models.Item{
-		Name: fake.Word(),
+		Name:     fake.Word(),
+		Category: models.Produce,
+		ListType: models.ToBuy,
 	}
 })

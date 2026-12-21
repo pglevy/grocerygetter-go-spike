@@ -35,6 +35,16 @@ func TestVisitorsCanRegisterWithTheInviteCode(t *testing.T) {
 	client.Get("/").AssertOK().AssertInertia("Items/Index").AssertProp("auth.user.email", "sam@example.com")
 }
 
+func TestNewAccountsStartWithTheDefaultFavorites(t *testing.T) {
+	client := tests.New(t)
+
+	client.Post("/register", signUp("sam@example.com")).AssertRedirectToRoute("home")
+
+	client.AssertDatabaseCount("items", 16)
+	client.AssertDatabaseHas("items", map[string]any{"name": "Chicken Breast", "category": "meat", "list_type": "favorites"})
+	client.Get("/").AssertPropCount("items", 16)
+}
+
 func TestRegistrationNeedsTheRightInviteCode(t *testing.T) {
 	client := tests.New(t)
 	form := signUp("sam@example.com")
@@ -43,6 +53,7 @@ func TestRegistrationNeedsTheRightInviteCode(t *testing.T) {
 	client.Post("/register", form).AssertInvalid("invite_code").AssertGuest()
 
 	client.AssertDatabaseCount("users", 0)
+	client.AssertDatabaseCount("items", 0)
 }
 
 func TestRegistrationIsClosedWhenNoInviteCodeIsConfigured(t *testing.T) {

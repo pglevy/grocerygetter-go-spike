@@ -11,19 +11,28 @@ import (
 )
 
 type NewItem struct {
-	Name string `json:"name"`
+	Name     string          `json:"name"`
+	Category models.Category `json:"category"`
+	ListType models.ListType `json:"list_type"`
+	Note     *string         `json:"note"`
 }
 
 func (f *NewItem) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Name, rule.Required, rule.Max(255)),
+		rule.Field(&f.Category, rule.Required, rule.In(
+			models.Produce, models.Dairy, models.Meat, models.Bakery,
+			models.Frozen, models.Pantry, models.Household,
+		)),
+		rule.Field(&f.ListType, rule.Required, rule.In(models.ToBuy, models.Favorites)),
+		rule.Field(&f.Note, rule.Max(1000)),
 	)
 }
 
 func Index(r *web.Request) *web.Response {
 	items, err := model.Query[models.Item]().
 		Scope(models.OwnedBy(models.CurrentUser(r))).
-		Latest().
+		OrderBy("id").
 		Get(r)
 	if err != nil {
 		return web.Fail(err)
@@ -38,7 +47,13 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	item := models.Item{UserID: models.CurrentUser(r).ID, Name: form.Name}
+	item := models.Item{
+		UserID:   models.CurrentUser(r).ID,
+		Name:     form.Name,
+		Category: form.Category,
+		ListType: form.ListType,
+		Note:     form.Note,
+	}
 	if err := model.Create(r, &item); err != nil {
 		return web.Fail(err)
 	}

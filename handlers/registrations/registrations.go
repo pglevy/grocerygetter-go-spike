@@ -5,6 +5,7 @@ import (
 	"crypto/subtle"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/db"
 	"go.laravel.com/hash"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -52,7 +53,14 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	user := models.User{Name: form.Name, Email: form.Email, Password: hashed}
-	if err := model.Create(r, &user); err != nil {
+	err = db.Transaction(r, func(ctx context.Context) error {
+		if err := model.Create(ctx, &user); err != nil {
+			return err
+		}
+
+		return model.CreateMany(ctx, models.DefaultFavorites(user.ID))
+	})
+	if err != nil {
 		return web.Fail(err)
 	}
 
