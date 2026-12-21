@@ -85,19 +85,6 @@ function ItemForm({ item, defaultList, onDone }: { item: Item | null; defaultLis
             </div>
 
             <div className="grid gap-2">
-                <label htmlFor="item-category" className="text-sm font-medium">
-                    Category
-                </label>
-                <Select
-                    id="item-category"
-                    value={form.data.category}
-                    onValueChange={(category) => form.setData('category', category)}
-                    options={categoryOptions}
-                />
-                {form.errors.category && <p className="text-sm text-destructive">{form.errors.category}</p>}
-            </div>
-
-            <div className="grid gap-2">
                 <label htmlFor="item-note" className="text-sm font-medium">
                     Note (Optional)
                 </label>
@@ -109,6 +96,19 @@ function ItemForm({ item, defaultList, onDone }: { item: Item | null; defaultLis
                     onChange={(e) => form.setData('note', e.target.value)}
                 />
                 {form.errors.note && <p className="text-sm text-destructive">{form.errors.note}</p>}
+            </div>
+
+            <div className="grid gap-2">
+                <label htmlFor="item-category" className="text-sm font-medium">
+                    Category
+                </label>
+                <Select
+                    id="item-category"
+                    value={form.data.category}
+                    onValueChange={(category) => form.setData('category', category)}
+                    options={categoryOptions}
+                />
+                {form.errors.category && <p className="text-sm text-destructive">{form.errors.category}</p>}
             </div>
 
             {!item && (
@@ -125,8 +125,9 @@ function ItemForm({ item, defaultList, onDone }: { item: Item | null; defaultLis
                 </div>
             )}
 
-            <div className="flex flex-col gap-3 pt-2 sm:flex-row-reverse sm:justify-between">
-                <div className="flex gap-2">
+            {/* On phones the main buttons sit above the fields, where the keyboard can't cover them. */}
+            <div className="contents sm:flex sm:flex-row-reverse sm:justify-between sm:pt-2">
+                <div className="order-first flex gap-2 sm:order-none">
                     <Button variant="outline" onClick={onDone} className="flex-1 sm:flex-none">
                         Cancel
                     </Button>
