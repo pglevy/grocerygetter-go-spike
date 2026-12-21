@@ -60,3 +60,14 @@
         cursor: pointer;
     }
 }
+
+/*
+ * No focus rings on buttons on touch screens: closing a menu or picker hands focus
+ * back to its button, which leaves a ring behind. Unlayered so it beats utilities.
+ */
+@media (pointer: coarse) {
+    button:focus {
+        outline: none;
+        box-shadow: none;
+    }
+}
