@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 import { AppHeader } from '../../components/AppHeader';
 import { FavoritesList } from '../../components/FavoritesList';
-import { ItemModal } from '../../components/ItemModal';
+import { ItemModal, type Draft } from '../../components/ItemModal';
 import { SaveFailedNotice } from '../../components/SaveFailedNotice';
 import { ToBuyList } from '../../components/ToBuyList';
 import type { Item, ListType } from '../../types';
@@ -18,21 +18,23 @@ const tabs = [
 export default function Index({ items }: { items: Item[] }) {
     const [tab, setTab] = useState<ListType>('tobuy');
     const [search, setSearch] = useState('');
-    const [editing, setEditing] = useState<Item | 'new' | null>(null);
+    const [editing, setEditing] = useState<Item | Draft | null>(null);
 
-    const matching = items.filter((item) => item.name.toLowerCase().includes(search.toLowerCase()));
+    const term = search.trim();
+    const matching = items.filter((item) => item.name.toLowerCase().includes(term.toLowerCase()));
     const toBuy = items.filter((item) => item.list_type === 'tobuy');
 
     return (
         <Tabs.Root value={tab} onValueChange={(value) => setTab(value === 'favorites' ? 'favorites' : 'tobuy')}>
             <Head title="Grocery Getter" />
-            <AppHeader search={search} onSearch={setSearch} onAdd={() => setEditing('new')} />
+            <AppHeader search={search} onSearch={setSearch} onAdd={() => setEditing({ name: '' })} />
 
             <main className="mx-auto max-w-2xl px-4 pb-24 pt-[140px]">
                 <Tabs.Content value="tobuy">
                     <ToBuyList
                         items={matching.filter((item) => item.list_type === 'tobuy')}
-                        searching={search !== ''}
+                        search={term}
+                        onAddSearch={(name) => setEditing({ name })}
                         onEdit={setEditing}
                     />
                 </Tabs.Content>
@@ -40,7 +42,8 @@ export default function Index({ items }: { items: Item[] }) {
                     <FavoritesList
                         items={matching.filter((item) => item.list_type === 'favorites')}
                         toBuy={toBuy}
-                        searching={search !== ''}
+                        search={term}
+                        onAddSearch={(name) => setEditing({ name })}
                         onEdit={setEditing}
                     />
                 </Tabs.Content>
@@ -61,7 +64,18 @@ export default function Index({ items }: { items: Item[] }) {
                 </Tabs.List>
             </div>
 
-            <ItemModal editing={editing} defaultList={tab} onClose={() => setEditing(null)} />
+            <ItemModal
+                editing={editing}
+                defaultList={tab}
+                onClose={() => setEditing(null)}
+                onSaved={() => {
+                    // Added from a search: show the whole list again.
+                    if (editing && !('id' in editing) && editing.name) {
+                        setSearch('');
+                    }
+                    setEditing(null);
+                }}
+            />
             <SaveFailedNotice />
         </Tabs.Root>
     );

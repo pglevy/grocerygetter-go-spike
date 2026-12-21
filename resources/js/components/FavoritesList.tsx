@@ -4,17 +4,20 @@ import { addToCart, removeFromCart, sameName } from '../hooks/useItemActions';
 import type { Item } from '../types';
 import { CategoryGroups } from './CategoryGroups';
 import { EmptyState } from './EmptyState';
+import { NoMatches } from './NoMatches';
 import { Button } from './ui/button';
 
 export function FavoritesList({
     items,
     toBuy,
-    searching,
+    search,
+    onAddSearch,
     onEdit,
 }: {
     items: Item[];
     toBuy: Item[];
-    searching: boolean;
+    search: string;
+    onAddSearch: (name: string) => void;
     onEdit: (item: Item) => void;
 }) {
     return (
@@ -60,8 +63,8 @@ export function FavoritesList({
             />
 
             {items.length === 0 &&
-                (searching ? (
-                    <EmptyState icon={HeartIcon} title="No matches" hint="Try a different search" />
+                (search ? (
+                    <NoMatches icon={HeartIcon} search={search} onAdd={onAddSearch} />
                 ) : (
                     <EmptyState
                         icon={HeartIcon}

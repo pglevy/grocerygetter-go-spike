@@ -5,15 +5,18 @@ import { cn } from '../lib/utils';
 import type { Item } from '../types';
 import { CategoryGroups } from './CategoryGroups';
 import { EmptyState } from './EmptyState';
+import { NoMatches } from './NoMatches';
 import { Button } from './ui/button';
 
 export function ToBuyList({
     items,
-    searching,
+    search,
+    onAddSearch,
     onEdit,
 }: {
     items: Item[];
-    searching: boolean;
+    search: string;
+    onAddSearch: (name: string) => void;
     onEdit: (item: Item) => void;
 }) {
     return (
@@ -74,8 +77,8 @@ export function ToBuyList({
             )}
 
             {items.length === 0 &&
-                (searching ? (
-                    <EmptyState icon={ShoppingCartIcon} title="No matches" hint="Try a different search" />
+                (search ? (
+                    <NoMatches icon={ShoppingCartIcon} search={search} onAdd={onAddSearch} />
                 ) : (
                     <EmptyState
                         icon={ShoppingCartIcon}

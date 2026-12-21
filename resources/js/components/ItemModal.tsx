@@ -16,31 +16,54 @@ const listOptions: { value: ListType; label: string }[] = [
     { value: 'favorites', label: 'Favorites' },
 ];
 
-/** `editing` is the item being edited, 'new' for a new one, or null when closed. */
+/** An item not yet added, with the name to start from. */
+export interface Draft {
+    name: string;
+}
 export function ItemModal({
     editing,
     defaultList,
     onClose,
+    onSaved,
 }: {
-    editing: Item | 'new' | null;
+    editing: Item | Draft | null;
     defaultList: ListType;
     onClose: () => void;
+    onSaved: () => void;
 }) {
     return (
         <Dialog open={editing !== null} onOpenChange={(open) => !open && onClose()}>
             <DialogContent>
-                <DialogTitle className="mb-6">{editing === 'new' ? 'Add New Item' : 'Edit Item'}</DialogTitle>
+                <DialogTitle className="mb-6">{editing && 'id' in editing ? 'Edit Item' : 'Add New Item'}</DialogTitle>
                 {editing !== null && (
-                    <ItemForm item={editing === 'new' ? null : editing} defaultList={defaultList} onDone={onClose} />
+                    <ItemForm
+                        item={'id' in editing ? editing : null}
+                        startName={editing.name}
+                        defaultList={defaultList}
+                        onCancel={onClose}
+                        onSaved={onSaved}
+                    />
                 )}
             </DialogContent>
         </Dialog>
     );
 }
 
-function ItemForm({ item, defaultList, onDone }: { item: Item | null; defaultList: ListType; onDone: () => void }) {
+function ItemForm({
+    item,
+    startName,
+    defaultList,
+    onCancel,
+    onSaved,
+}: {
+    item: Item | null;
+    startName: string;
+    defaultList: ListType;
+    onCancel: () => void;
+    onSaved: () => void;
+}) {
     const form = useForm<{ name: string; category: Category; note: string; list_type: ListType }>({
-        name: item?.name ?? '',
+        name: startName,
         category: item?.category ?? 'produce',
         note: item?.note ?? '',
         list_type: item?.list_type ?? defaultList,
@@ -51,7 +74,7 @@ function ItemForm({ item, defaultList, onDone }: { item: Item | null; defaultLis
 
     function submit(event: FormEvent) {
         event.preventDefault();
-        const options = { preserveScroll: true, onSuccess: onDone };
+        const options = { preserveScroll: true, onSuccess: onSaved };
 
         if (item) {
             form.patch(`/items/${item.id}`, options);
@@ -63,7 +86,7 @@ function ItemForm({ item, defaultList, onDone }: { item: Item | null; defaultLis
     function destroy() {
         if (item && window.confirm('Are you sure you want to delete this item?')) {
             removeItem(item);
-            onDone();
+            onCancel();
         }
     }
 
@@ -130,7 +153,7 @@ function ItemForm({ item, defaultList, onDone }: { item: Item | null; defaultLis
             {/* On phones the main buttons sit above the fields, where the keyboard can't cover them. */}
             <div className="contents sm:flex sm:flex-row-reverse sm:justify-between sm:pt-2">
                 <div className="order-first flex gap-2 sm:order-none">
-                    <Button variant="outline" onClick={onDone} className="flex-1 sm:flex-none">
+                    <Button variant="outline" onClick={onCancel} className="flex-1 sm:flex-none">
                         Cancel
                     </Button>
                     <Button type="submit" disabled={form.processing} className="flex-1 sm:flex-none">
