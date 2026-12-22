@@ -34,7 +34,9 @@ export function ItemModal({
     return (
         <Dialog open={editing !== null} onOpenChange={(open) => !open && onClose()}>
             <DialogContent>
-                <DialogTitle className="mb-6">{editing && 'id' in editing ? 'Edit Item' : 'Add New Item'}</DialogTitle>
+                <DialogTitle className="px-6 pb-2 pt-5">
+                    {editing && 'id' in editing ? 'Edit Item' : 'Add New Item'}
+                </DialogTitle>
                 {editing !== null && (
                     <ItemForm
                         item={'id' in editing ? editing : null}
@@ -91,81 +93,86 @@ function ItemForm({
     }
 
     return (
-        <form onSubmit={submit} className="grid w-full gap-4">
-            <div className="grid gap-2">
-                <label htmlFor="item-name" className="text-sm font-medium">
-                    Item Name
-                </label>
-                <Input
-                    id="item-name"
-                    placeholder="Enter item name"
-                    autoComplete="off"
-                    value={form.data.name}
-                    onChange={(e) => form.setData('name', e.target.value)}
-                    required
-                    autoFocus
-                />
-                {form.errors.name && <p className="text-sm text-destructive">{form.errors.name}</p>}
-            </div>
-
-            <div className="grid gap-2">
-                <label htmlFor="item-note" className="text-sm font-medium">
-                    Note (Optional)
-                </label>
-                <Input
-                    id="item-note"
-                    placeholder="Add details like quantity, brand, etc."
-                    autoComplete="off"
-                    value={form.data.note}
-                    onChange={(e) => form.setData('note', e.target.value)}
-                />
-                {form.errors.note && <p className="text-sm text-destructive">{form.errors.note}</p>}
-            </div>
-
-            <div className="grid gap-2">
-                <label htmlFor="item-category" className="text-sm font-medium">
-                    Category
-                </label>
-                <Select
-                    id="item-category"
-                    value={form.data.category}
-                    onValueChange={(category) => form.setData('category', category)}
-                    options={categoryOptions}
-                />
-                {form.errors.category && <p className="text-sm text-destructive">{form.errors.category}</p>}
-            </div>
-
-            {!item && (
+        <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
+            <div className="grid flex-1 content-start gap-3 overflow-y-auto overscroll-contain px-6 py-3">
                 <div className="grid gap-2">
-                    <span id="item-list-label" className="text-sm font-medium">
-                        Add to List
-                    </span>
-                    <RadioGroup
-                        name="item-list"
-                        labelledBy="item-list-label"
-                        value={form.data.list_type}
-                        onValueChange={(list) => form.setData('list_type', list)}
-                        options={listOptions}
+                    <label htmlFor="item-name" className="text-sm font-medium">
+                        Item Name
+                    </label>
+                    <Input
+                        id="item-name"
+                        placeholder="Enter item name"
+                        autoComplete="off"
+                        value={form.data.name}
+                        onChange={(e) => form.setData('name', e.target.value)}
+                        required
+                        autoFocus
                     />
+                    {form.errors.name && <p className="text-sm text-destructive">{form.errors.name}</p>}
                 </div>
-            )}
 
-            {/* On phones the main buttons sit above the fields, where the keyboard can't cover them. */}
-            <div className="contents sm:flex sm:flex-row-reverse sm:justify-between sm:pt-2">
-                <div className="order-first flex gap-2 sm:order-none">
-                    <Button variant="outline" onClick={onCancel} className="flex-1 sm:flex-none">
-                        Cancel
-                    </Button>
-                    <Button type="submit" disabled={form.processing} className="flex-1 sm:flex-none">
-                        {item ? 'Update Item' : 'Add Item'}
-                    </Button>
+                <div className="grid gap-2">
+                    <label htmlFor="item-note" className="text-sm font-medium">
+                        Note (Optional)
+                    </label>
+                    <Input
+                        id="item-note"
+                        placeholder="Add details like quantity, brand, etc."
+                        autoComplete="off"
+                        value={form.data.note}
+                        onChange={(e) => form.setData('note', e.target.value)}
+                    />
+                    {form.errors.note && <p className="text-sm text-destructive">{form.errors.note}</p>}
                 </div>
+
+                <div className="grid gap-2">
+                    <label htmlFor="item-category" className="text-sm font-medium">
+                        Category
+                    </label>
+                    <Select
+                        id="item-category"
+                        value={form.data.category}
+                        onValueChange={(category) => form.setData('category', category)}
+                        options={categoryOptions}
+                    />
+                    {form.errors.category && <p className="text-sm text-destructive">{form.errors.category}</p>}
+                </div>
+
+                {!item && (
+                    <div className="grid gap-2">
+                        <span id="item-list-label" className="text-sm font-medium">
+                            Add to List
+                        </span>
+                        <RadioGroup
+                            name="item-list"
+                            labelledBy="item-list-label"
+                            value={form.data.list_type}
+                            onValueChange={(list) => form.setData('list_type', list)}
+                            options={listOptions}
+                        />
+                    </div>
+                )}
+            </div>
+
+            {/* Outside the scrolling part, so these are always just above the keyboard. */}
+            <div className="flex shrink-0 gap-2 border-t px-6 py-3">
                 {item && (
-                    <Button variant="outline" onClick={destroy} className="text-destructive hover:text-destructive">
+                    <Button
+                        variant="outline"
+                        onClick={destroy}
+                        aria-label="Delete"
+                        className="text-destructive hover:text-destructive"
+                    >
                         <TrashIcon />
-                        Delete
+                        <span className="hidden sm:inline">Delete</span>
                     </Button>
                 )}
+                <Button variant="outline" onClick={onCancel} className="flex-1 sm:ml-auto sm:flex-none">
+                    Cancel
+                </Button>
+                <Button type="submit" disabled={form.processing} className="flex-1 sm:flex-none">
+                    {item ? 'Update Item' : 'Add Item'}
+                </Button>
             </div>
         </form>
     );
