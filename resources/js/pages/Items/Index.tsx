@@ -1,7 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { HeartIcon, ShoppingCartIcon } from '@phosphor-icons/react';
 import * as Tabs from '@radix-ui/react-tabs';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { AppHeader } from '../../components/AppHeader';
 import { FavoritesList } from '../../components/FavoritesList';
@@ -15,55 +15,54 @@ const tabs = [
     { value: 'favorites', label: 'Favorites', Icon: HeartIcon },
 ] as const;
 
+// Each list scrolls on its own, so it keeps its place and can't move the other one. Both stay in the
+// page, stacked, and the inactive one is only made invisible: that way nothing about it changes.
+const panel = 'absolute inset-0 overflow-y-auto data-[state=inactive]:invisible';
+const column = 'mx-auto max-w-2xl px-4 pb-8 pt-3';
+
 export default function Index({ items }: { items: Item[] }) {
     const [tab, setTab] = useState<ListType>('tobuy');
     const [search, setSearch] = useState('');
     const [editing, setEditing] = useState<Item | Draft | null>(null);
-
-    // Each tab keeps its own place, so scrolling one list never moves the other.
-    const scrolled = useRef<Record<ListType, number>>({ tobuy: 0, favorites: 0 });
-    useLayoutEffect(() => {
-        // The tab's rows render just after this, so wait until they're there, but still before painting.
-        const frame = requestAnimationFrame(() => window.scrollTo(0, scrolled.current[tab]));
-
-        return () => cancelAnimationFrame(frame);
-    }, [tab]);
-
-    function switchTab(value: string) {
-        scrolled.current[tab] = window.scrollY;
-        setTab(value === 'favorites' ? 'favorites' : 'tobuy');
-    }
 
     const term = search.trim();
     const matching = items.filter((item) => item.name.toLowerCase().includes(term.toLowerCase()));
     const toBuy = items.filter((item) => item.list_type === 'tobuy');
 
     return (
-        <Tabs.Root value={tab} onValueChange={switchTab}>
+        <Tabs.Root
+            value={tab}
+            onValueChange={(value) => setTab(value === 'favorites' ? 'favorites' : 'tobuy')}
+            className="flex h-dvh flex-col"
+        >
             <Head title="Grocery Getter" />
             <AppHeader search={search} onSearch={setSearch} onAdd={() => setEditing({ name: '' })} />
 
-            <main className="mx-auto max-w-2xl px-4 pb-24 pt-[140px]">
-                <Tabs.Content value="tobuy">
-                    <ToBuyList
-                        items={matching.filter((item) => item.list_type === 'tobuy')}
-                        search={term}
-                        onAddSearch={(name) => setEditing({ name })}
-                        onEdit={setEditing}
-                    />
+            <main className="relative min-h-0 flex-1">
+                <Tabs.Content value="tobuy" forceMount className={panel}>
+                    <div className={column}>
+                        <ToBuyList
+                            items={matching.filter((item) => item.list_type === 'tobuy')}
+                            search={term}
+                            onAddSearch={(name) => setEditing({ name })}
+                            onEdit={setEditing}
+                        />
+                    </div>
                 </Tabs.Content>
-                <Tabs.Content value="favorites">
-                    <FavoritesList
-                        items={matching.filter((item) => item.list_type === 'favorites')}
-                        toBuy={toBuy}
-                        search={term}
-                        onAddSearch={(name) => setEditing({ name })}
-                        onEdit={setEditing}
-                    />
+                <Tabs.Content value="favorites" forceMount className={panel}>
+                    <div className={column}>
+                        <FavoritesList
+                            items={matching.filter((item) => item.list_type === 'favorites')}
+                            toBuy={toBuy}
+                            search={term}
+                            onAddSearch={(name) => setEditing({ name })}
+                            onEdit={setEditing}
+                        />
+                    </div>
                 </Tabs.Content>
             </main>
 
-            <div className="fixed bottom-0 left-0 right-0 z-40 border-t bg-background">
+            <div className="border-t bg-background">
                 <Tabs.List className="mx-auto grid h-16 w-full max-w-2xl grid-cols-2">
                     {tabs.map(({ value, label, Icon }) => (
                         <Tabs.Trigger

@@ -19,7 +19,7 @@ export function AppHeader({
     const { auth } = usePage<SharedProps>().props;
 
     return (
-        <header className="fixed left-0 right-0 top-0 z-40 bg-background">
+        <header className="bg-background">
             <nav className="mx-auto flex max-w-2xl items-center justify-between p-4">
                 <Logo />
                 <div className="flex items-center gap-2">
