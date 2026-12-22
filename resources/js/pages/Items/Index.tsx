@@ -1,7 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { HeartIcon, ShoppingCartIcon } from '@phosphor-icons/react';
 import * as Tabs from '@radix-ui/react-tabs';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 import { AppHeader } from '../../components/AppHeader';
 import { FavoritesList } from '../../components/FavoritesList';
@@ -20,12 +20,26 @@ export default function Index({ items }: { items: Item[] }) {
     const [search, setSearch] = useState('');
     const [editing, setEditing] = useState<Item | Draft | null>(null);
 
+    // Each tab keeps its own place, so scrolling one list never moves the other.
+    const scrolled = useRef<Record<ListType, number>>({ tobuy: 0, favorites: 0 });
+    useLayoutEffect(() => {
+        // The tab's rows render just after this, so wait until they're there, but still before painting.
+        const frame = requestAnimationFrame(() => window.scrollTo(0, scrolled.current[tab]));
+
+        return () => cancelAnimationFrame(frame);
+    }, [tab]);
+
+    function switchTab(value: string) {
+        scrolled.current[tab] = window.scrollY;
+        setTab(value === 'favorites' ? 'favorites' : 'tobuy');
+    }
+
     const term = search.trim();
     const matching = items.filter((item) => item.name.toLowerCase().includes(term.toLowerCase()));
     const toBuy = items.filter((item) => item.list_type === 'tobuy');
 
     return (
-        <Tabs.Root value={tab} onValueChange={(value) => setTab(value === 'favorites' ? 'favorites' : 'tobuy')}>
+        <Tabs.Root value={tab} onValueChange={switchTab}>
             <Head title="Grocery Getter" />
             <AppHeader search={search} onSearch={setSearch} onAdd={() => setEditing({ name: '' })} />
 
