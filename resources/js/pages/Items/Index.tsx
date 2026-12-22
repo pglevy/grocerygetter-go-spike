@@ -39,7 +39,9 @@ export default function Index({ items }: { items: Item[] }) {
     const toBuy = items.filter((item) => item.list_type === 'tobuy');
 
     return (
-        <Tabs.Root value={tab} onValueChange={switchTab}>
+        // At least a screen tall, so a short list scrolls like a long one. Otherwise Firefox on Android
+        // treats the two tabs differently and the list shifts when switching.
+        <Tabs.Root value={tab} onValueChange={switchTab} className="min-h-screen">
             <Head title="Grocery Getter" />
             <AppHeader search={search} onSearch={setSearch} onAdd={() => setEditing({ name: '' })} />
 
