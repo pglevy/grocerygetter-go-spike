@@ -25,7 +25,7 @@ export function Select<T extends string>({
         >
             <SelectPrimitive.Trigger
                 id={id}
-                className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
             >
                 <SelectPrimitive.Value />
                 <SelectPrimitive.Icon>
