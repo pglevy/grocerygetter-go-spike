@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/cartitems"
+	"app/handlers/favoriteexports"
 	"app/handlers/items"
 	"app/handlers/purchaseditems"
 	"app/handlers/purchases"
@@ -34,6 +35,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Delete("/purchased-items", purchaseditems.Destroy)
 		route.Post("/items/{item}/cart", cartitems.Store)
 		route.Delete("/items/{item}/cart", cartitems.Destroy)
+		route.Get("/favorites/export", favoriteexports.Show)
 		route.Post("/logout", sessions.Destroy)
 	})
 

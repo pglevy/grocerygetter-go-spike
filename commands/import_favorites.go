@@ -9,7 +9,6 @@ import (
 	"os"
 	"slices"
 	"strings"
-	"time"
 	"unicode/utf8"
 
 	laravel "go.laravel.com"
@@ -104,14 +103,7 @@ func readFavorites(path string) ([]models.Item, error) {
 		return nil, err
 	}
 
-	var export struct {
-		Items []struct {
-			Name      string          `json:"name"`
-			Category  models.Category `json:"category"`
-			Note      string          `json:"note"`
-			CreatedAt time.Time       `json:"createdAt"`
-		} `json:"items"`
-	}
+	var export models.FavoritesExport
 	if err := json.Unmarshal(contents, &export); err != nil {
 		return nil, fmt.Errorf("reading %s: %w", path, err)
 	}
@@ -121,7 +113,11 @@ func readFavorites(path string) ([]models.Item, error) {
 
 	favorites := make([]models.Item, len(export.Items))
 	for n, item := range export.Items {
-		name, note := strings.TrimSpace(item.Name), strings.TrimSpace(item.Note)
+		name, note := strings.TrimSpace(item.Name), ""
+		if item.Note != nil {
+			note = strings.TrimSpace(*item.Note)
+		}
+
 		switch {
 		case name == "" || utf8.RuneCountInString(name) > 255:
 			return nil, fmt.Errorf("favorite %d: the name must be 1 to 255 characters", n+1)

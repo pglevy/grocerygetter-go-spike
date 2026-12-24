@@ -1,5 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
-import { ListIcon, MagnifyingGlassIcon, PlusIcon, SignOutIcon } from '@phosphor-icons/react';
+import { DownloadSimpleIcon, ListIcon, MagnifyingGlassIcon, PlusIcon, SignOutIcon } from '@phosphor-icons/react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 
 import type { SharedProps } from '../types';
@@ -41,6 +41,15 @@ export function AppHeader({
                                     {auth.user?.email}
                                 </DropdownMenu.Label>
                                 <DropdownMenu.Separator className="-mx-1 my-1 h-px bg-border" />
+                                <DropdownMenu.Item
+                                    asChild
+                                    className="flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent focus:text-accent-foreground"
+                                >
+                                    <a href="/favorites/export" download>
+                                        <DownloadSimpleIcon size={16} />
+                                        Download favorites
+                                    </a>
+                                </DropdownMenu.Item>
                                 <DropdownMenu.Item
                                     onSelect={() => router.post('/logout')}
                                     className="flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent focus:text-accent-foreground"
