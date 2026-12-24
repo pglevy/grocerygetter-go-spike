@@ -44,10 +44,7 @@ func (f *EditedItem) Rules() validation.Rules {
 
 var nameRules = []validation.Rule{rule.Required, rule.Max(255)}
 
-var categoryRules = []validation.Rule{rule.Required, rule.In(
-	models.Produce, models.Dairy, models.Meat, models.Bakery,
-	models.Frozen, models.Pantry, models.Household,
-)}
+var categoryRules = []validation.Rule{rule.Required, rule.In(models.Categories...)}
 
 func Index(r *web.Request) *web.Response {
 	items, err := model.Query[models.Item]().

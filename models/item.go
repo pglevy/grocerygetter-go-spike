@@ -22,6 +22,8 @@ const (
 	Household Category = "household"
 )
 
+var Categories = []Category{Produce, Dairy, Meat, Bakery, Frozen, Pantry, Household}
+
 type ListType string
 
 const (
